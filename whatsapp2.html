@@ -140,4 +140,29 @@ if(/منو|اسمك|رقم|تلفون|ساكن|من وين/.test(q))return aoAdd
 aoAdd("بفتش ليك... ⏳");
 try{let r=await fetch("https://ar.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q));
 let j=await r.json();document.getElementById("aoM").lastChild.textContent=j.extract||"ما لقيت معلومة، جرّب كلمة تانية"}catch(e){document.getElementById("aoM").lastChild.textContent="ما في نت هسي"}};
+</script><script>
+let nav=document.createElement("div");
+nav.style="position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;justify-content:space-around;padding:10px;z-index:50;border-top:1px solid #ccc;font-size:14px";
+nav.innerHTML=`<span onclick="showList()">💬<br>محادثات</span><span onclick="openStatus()">⭕<br>حالات</span><span onclick="callAO('صوتية')">📞<br>مكالمات</span><span onclick="settingsAO()">⚙️<br>إعدادات</span>`;
+document.body.appendChild(nav);
+let sb=document.createElement("input");sb.placeholder="🔍 ابحث عن محادثة";
+sb.style="width:92%;margin:10px;padding:12px;border-radius:22px;border:1px solid #ccc;font-size:16px";
+sb.oninput=()=>document.querySelectorAll("#chats .chat").forEach(c=>c.style.display=c.textContent.includes(sb.value)?"":"none");
+document.getElementById("list").insertBefore(sb,document.getElementById("chats"));
+let eb=document.createElement("button");eb.textContent="😀";eb.className="rnd";
+eb.onclick=()=>{let e=prompt("اختار: 😀 😂 ❤️ 🔥 👍 😍 😭 🙏");if(e)document.getElementById("txt").value+=e};
+document.querySelector("footer").prepend(eb);
+let cb=document.createElement("span");cb.textContent=" 📞 🎥";cb.style="margin-right:auto;cursor:pointer";
+cb.onclick=()=>callAO("فيديو");document.querySelector("#room header").appendChild(cb);
+function callAO(t){let n=prompt("اتصل بمنو؟ مكالمة "+t);if(!n)return;
+let s=0;let d=document.createElement("div");
+d.style="position:fixed;inset:0;background:#075e54;color:#fff;z-index:200;text-align:center;padding-top:120px;font-size:24px";
+d.innerHTML=`${t=="فيديو"?"🎥":"📞"}<br><br>${n}<br><span id="ct">بيتصل...</span><br><br><button onclick="this.parentElement.remove()" style="background:red;color:#fff;border:0;width:70px;height:70px;border-radius:50%;font-size:28px">📞</button>`;
+document.body.appendChild(d);
+setInterval(()=>{s++;let e=document.getElementById("ct");if(e)e.textContent="متصل "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000)}
+function settingsAO(){let c=prompt("1 تغيير الاسم\n2 الوضع الليلي\n3 الإشعارات\n4 تسجيل خروج");
+if(c==1){let n=prompt("اسمك الجديد؟");if(n){localStorage.setItem("myName",n);location.reload()}}
+if(c==2)dark();if(c==3)notif();
+if(c==4&&confirm("تسجل خروج؟")){localStorage.removeItem("myName");location.reload()}}
+document.getElementById("txt").addEventListener("keydown",e=>{if(e.key=="Enter")sendMsg()});
 </script>
