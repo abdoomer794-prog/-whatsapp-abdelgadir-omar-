@@ -165,17 +165,9 @@ if(c==1){let n=prompt("اسمك الجديد؟");if(n){localStorage.setItem("myN
 if(c==2)dark();if(c==3)notif();
 if(c==4&&confirm("تسجل خروج؟")){localStorage.removeItem("myName");location.reload()}}
 document.getElementById("txt").addEventListener("keydown",e=>{if(e.key=="Enter")sendMsg()});
-</script>// جهات الاتصال من Firebase
-db.collection("contacts").onSnapshot(snap=>{
-  let list = document.getElementById('list');
-  if(!list) return;
-  list.innerHTML = "";
-  snap.forEach(doc=>{
-    let c = doc.data();
-    let div = document.createElement('div');
-    div.className = 'contact';
-    div.innerHTML = `<b>${c.name}</b><br><small>${c.num}</small>`;
-    div.onclick = ()=> openChat(c);
-    list.appendChild(div);
-  });
-});
+</script>167 ...addEventListe...
+168 // جهات الاتصال من Firebase
+169 db.collection...
+...
+181 });
+182 </script>
