@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واتساب</title><style>
+body{margin:0;font-family:sans-serif;background:#ece5dd;height:100vh;display:flex;flex-direction:column}
+.dark{background:#0b141a;color:#fff}.dark .chat,.dark .msg{background:#1f2c34;color:#fff}
+.dark .me{background:#005c4b}header{background:#075e54;color:#fff;padding:15px;font-size:20px;font-weight:bold;display:flex;gap:14px}
+.scr{flex:1;display:flex;flex-direction:column;overflow:hidden}.hid{display:none!important}
+#loginScr{justify-content:center;align-items:center;gap:10px}
+#loginScr input,#loginScr select{width:85%;padding:14px;font-size:17px;border-radius:10px}
+.btn{background:#25d366;color:#fff;border:0;padding:14px 40px;border-radius:25px;font-size:17px}
+.chat{background:#fff;padding:16px;border-bottom:1px solid #ccc;font-size:18px}
+#msgs{flex:1;overflow:auto;padding:10px}
+.msg{background:#fff;padding:8px 12px;margin:5px 0;border-radius:8px;max-width:78%;width:fit-content}
+.me{background:#dcf8c6;margin-right:auto}.msg img.ph{max-width:220px;border-radius:8px}
+.av{width:28px;height:28px;border-radius:50%;vertical-align:middle}
+#myAv{width:90px;height:90px;border-radius:50%;background:#25d366;color:#fff;font-size:45px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#myAv img{width:100%;height:100%;object-fit:cover}
+.name{font-size:12px;color:#25d366;font-weight:bold}.time{font-size:11px;color:#888}
+.quote{background:#0002;padding:5px;border-right:3px solid #25d366;font-size:13px}
+footer{display:flex;gap:5px;padding:8px;background:#f0f0f0}
+footer input{flex:1;padding:12px;border:0;border-radius:25px;min-width:0}
+.rnd{background:#25d366;color:#fff;border:0;width:48px;height:48px;min-width:48px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center}
+.add{position:fixed;bottom:20px;left:20px;background:#25d366;color:#fff;border:0;width:60px;height:60px;border-radius:50%;font-size:30px}
+.sp{margin-right:auto}.act{cursor:pointer;margin-left:8px}
+</style></head><body><button onclick="window.open('https://web.whatsapp.com')" style="background:#25d366;color:#fff;padding:14px;border:0;border-radius:20px;font-size:18px">💬 واتساب ويب</button></body>
+<div id="loginScr" class="scr"><h2>مرحباً بيك 👋</h2>
+<label id="myAv">📷<input type="file" accept="image/*" hidden onchange="setPic(this)"></label>
+<div style="font-size:13px;color:#666">اضغط الدائرة لصورة البروفايل</div>
+<select id="emo"><option>😀</option><option>😎</option><option>🦁</option><option>🔥</option><option>🌙</option></select>
+<input id="nm" placeholder="اكتب اسمك">
+<button class="btn" id="loginBtn">دخول</button></div>
+<div id="list" class="scr hid"><header>واتساب عبدالقادر<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" style="width:34px;height:34px;vertical-align:middle">
+<span class="sp" onclick="priv()">👤</span><span onclick="notif()">🔔</span>
+<span onclick="openStatus()">⭕</span><span onclick="dark()">🌙</span></header>
+<div id="chats"></div><button class="add" onclick="newChat()">+</button></div>
+<div id="stScr" class="scr hid"><header><span onclick="showList()">➜</span>الحالات</header>
+<div id="sts" style="overflow:auto"></div>
+<button class="btn" style="margin:12px" onclick="addStatus()">+ انشر حالة</button></div>
+<div id="room" class="scr hid"><header><span onclick="showList()">➜</span><span id="ttl"></span></header>
+<div id="msgs"></div><div id="typ" style="color:#25d366;font-size:13px;height:18px;padding:0 12px"></div>
+<div id="repBar" class="hid" style="background:#d9fdd3;padding:7px"></div>
+<footer><label class="rnd">📷<input type="file" accept="image/*" hidden onchange="sendImg(this)"></label>
+<button class="rnd" id="mic" onclick="rec()">🎤</button>
+<input id="txt" placeholder="اكتب رسالة" oninput="typing()">
+<button class="rnd" onclick="sendMsg()">➤</button></footer></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.onerror=e=>alert("خطأ: "+e);
+firebase.initializeApp({apiKey:"AIzaSyDi8MEcGFj0MgdYNwLsMUl0d1SaKTsmzVw",authDomain:"whatsapp-abdulgadir-omer.firebaseapp.com",projectId:"whatsapp-abdulgadir-omer",storageBucket:"whatsapp-abdulgadir-omer.firebasestorage.app",messagingSenderId:"883229707822",appId:"1:883229707822:web:2859f018b43a59742e19bf"});
+const db=firebase.firestore(),$=i=>document.getElementById(i);
+let me=localStorage.getItem("myName")||"",emo=localStorage.getItem("myEmoji")||"😀";
+let pic=localStorage.getItem("myPic")||"",roomId="",rep="",un1,un2;
+let chats=JSON.parse(localStorage.getItem("chats")||"null")||[{id:"general",t:"💬 العامة"},{id:"family",t:"👨‍👩‍👧 العائلة"},{id:"friends",t:"🧑‍🤝‍🧑 الأصدقاء"}];
+if(localStorage.getItem("dark"))document.body.classList.add("dark");
+if(pic)$("myAv").innerHTML=`<img src="${pic}">`;
+function hide(){["loginScr","list","room","stScr"].forEach(i=>$(i).classList.add("hid"))}
+function dark(){document.body.classList.toggle("dark");localStorage.setItem("dark",document.body.classList.contains("dark")?"1":"")}
+function setPic(i){let f=i.files[0];if(!f)return;let im=new Image();im.src=URL.createObjectURL(f);
+im.onload=()=>{let c=document.createElement("canvas");c.width=c.height=150;
+c.getContext("2d").drawImage(im,0,0,150,150);pic=c.toDataURL("image/jpeg",.7);
+localStorage.setItem("myPic",pic);$("myAv").innerHTML=`<img src="${pic}">`}}
+function notif(){if(!("Notification"in window))return alert("المتصفح ما بدعم إشعارات");
+Notification.requestPermission().then(p=>alert(p=="granted"?"الإشعارات شغالة 🔔":"اضغط سماح للإشعارات"))}
+function priv(){let o=prompt("اسم الشخص بالضبط زي ما كاتبو؟");if(!o)return;o=o.trim();
+let id="priv_"+[me,o].sort().join("_"),t="🔒 "+o;
+if(!chats.find(c=>c.id==id)){chats.push({id:id,t:t});localStorage.setItem("chats",JSON.stringify(chats))}
+openChat(id,t)}
+$("loginBtn").onclick=()=>{me=$("nm").value.trim();emo=$("emo").value;
+if(!me)return alert("اكتب اسمك");localStorage.setItem("myName",me);localStorage.setItem("myEmoji",emo);showList()};
+function showList(){hide();$("list").classList.remove("hid");
+$("chats").innerHTML=chats.map(c=>`<div class="chat" onclick="openChat('${c.id}','${c.t}')">${c.t}</div>`).join("")}
+function newChat(){let t=prompt("اسم المحادثة؟");if(!t)return;
+chats.push({id:"chat_"+t.trim().replace(/\s+/g,"_"),t:"💬 "+t});
+localStorage.setItem("chats",JSON.stringify(chats));showList()}function openStatus(){hide();$("stScr").classList.remove("hid");
+db.collection("statuses").orderBy("time","desc").onSnapshot(s=>{
+$("sts").innerHTML=s.docs.map(d=>{let x=d.data();
+return `<div class="chat">${x.pic?`<img class="av" src="${x.pic}">`:x.emo} <b>${x.sender}</b><br>${x.text}</div>`}).join("")})}
+function addStatus(){let t=prompt("اكتب حالتك");if(t)db.collection("statuses").add({text:t,sender:me,emo:emo,pic:pic,time:Date.now()})}
+function openChat(id,t){roomId=id;$("ttl").textContent=t;hide();$("room").classList.remove("hid");
+if(un1)un1();if(un2)un2();
+un1=db.collection("rooms").doc(id).collection("messages").orderBy("time").onSnapshot(s=>{
+s.docChanges().forEach(ch=>{let m=ch.doc.data();
+if(ch.type=="added"&&m.sender!=me&&Date.now()-m.time<10000&&Notification.permission=="granted")
+new Notification(m.sender,{body:m.text||"رسالة جديدة"})});
+$("msgs").innerHTML="";s.forEach(d=>{let m=d.data(),mine=m.sender==me;
+let tm=new Date(m.time).toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"});
+let b=m.image?`<img class="ph" src="${m.image}">`:m.audio?`<audio controls src="${m.audio}"></audio>`:m.text;
+$("msgs").innerHTML+=`<div class="msg ${mine?"me":""}">
+<div class="name">${m.pic?`<img class="av" src="${m.pic}">`:(m.emo||"😀")} ${m.sender}</div>
+${m.reply?`<div class="quote">${m.reply}</div>`:""}${b}
+<div class="time">${tm} ${mine?"✓✓":""}</div>
+<span class="act" onclick="react('${d.id}')">❤️${m.hearts||""}</span>
+<span class="act" onclick="setRep('${(m.text||"رسالة").replace(/'/g,"")}')">↩️</span>
+${mine?`<span class="act" onclick="del('${d.id}')">🗑️</span>`:""}</div>`});
+$("msgs").scrollTop=99999});
+un2=db.collection("rooms").doc(id).collection("typing").onSnapshot(s=>{let w=[];
+s.forEach(d=>{if(d.id!=me&&Date.now()-d.data().time<3000)w.push(d.id)});
+$("typ").textContent=w.length?w+" يكتب الآن...":""})}
+function setRep(t){rep=t;$("repBar").textContent="↩️ "+t;$("repBar").classList.remove("hid")}
+function react(id){db.collection("rooms").doc(roomId).collection("messages").doc(id).update({hearts:firebase.firestore.FieldValue.increment(1)})}
+function del(id){if(confirm("تحذف؟"))db.collection("rooms").doc(roomId).collection("messages").doc(id).delete()}
+function typing(){db.collection("rooms").doc(roomId).collection("typing").doc(me).set({time:Date.now()})}
+function base(){return{sender:me,emo:emo,pic:pic,time:Date.now(),reply:rep}}
+function clr(){rep="";$("repBar").classList.add("hid")}
+function sendMsg(){let t=$("txt").value.trim();if(!t)return;
+db.collection("rooms").doc(roomId).collection("messages").add({...base(),text:t});$("txt").value="";clr()}
+function sendImg(i){let f=i.files[0];if(!f)return;let im=new Image();im.src=URL.createObjectURL(f);
+im.onload=()=>{let c=document.createElement("canvas"),s=Math.min(1,700/im.width);
+c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+db.collection("rooms").doc(roomId).collection("messages").add({...base(),image:c.toDataURL("image/jpeg",.7)});clr()}}
+let mr,ch=[];
+async function rec(){if(mr&&mr.state=="recording")return mr.stop();
+try{let st=await navigator.mediaDevices.getUserMedia({audio:true});
+mr=new MediaRecorder(st);ch=[];mr.ondataavailable=e=>ch.push(e.data);
+mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());$("mic").textContent="🎤";
+let r=new FileReader();r.onload=()=>db.collection("rooms").doc(roomId).collection("messages").add({...base(),audio:r.result});
+r.readAsDataURL(new Blob(ch,{type:"audio/webm"}))};
+mr.start();$("mic").textContent="⏹️";alert("بيسجل، اضغط ⏹️ للإرسال")}catch(e){alert("اسمح بالمايك")}}
+if(me)showList();let rb=document.createElement("button");rb.textContent="🤖 AO";
+rb.style="position:fixed;left:14px;bottom:84px;z-index:99;background:#0084ff;color:#fff;border:0;border-radius:24px;padding:12px 16px;font-size:17px";
+document.body.appendChild(rb);
+rb.onclick=async()=>{let q=prompt("اسأل AO عن معلومة");if(!q)return;
+if(/منو|اسمك|رقم|تلفون|ساكن|من وين/.test(q))return alert("أنا عبدالقادر عمر محمد، من السودان، الخرطوم بحري، مدينة السامراب\nرقم تلفوني: 0960150146");
+try{let r=await fetch("https://ar.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q));
+let j=await r.json();alert(j.extract||"ما لقيت معلومة، جرّب كلمة تانية")}catch(e){alert("ما في نت هسي")}};
+</script></body></html><script>
+let ac=document.createElement("div");
+ac.style="position:fixed;inset:0;background:#ece5dd;z-index:100;display:none;flex-direction:column";
+ac.innerHTML=`<div style="background:#0084ff;color:#fff;padding:14px;font-size:19px">🤖 AO <span id="aoX" style="float:left;cursor:pointer">✕</span></div><div id="aoM" style="flex:1;overflow:auto;padding:12px"></div><div style="display:flex;padding:8px;background:#fff"><input id="aoI" placeholder="اسأل AO..." style="flex:1;padding:12px;border-radius:22px;border:1px solid #ccc;font-size:16px"><button id="aoS" style="background:#0084ff;color:#fff;border:0;border-radius:50%;width:48px;margin-right:6px">➤</button></div>`;
+document.body.appendChild(ac);
+function aoAdd(t,me){let d=document.createElement("div");d.textContent=t;
+d.style="max-width:80%;padding:10px 13px;margin:6px;border-radius:14px;white-space:pre-wrap;"+(me?"background:#dcf8c6;margin-left:auto":"background:#fff");
+document.getElementById("aoM").appendChild(d);document.getElementById("aoM").scrollTop=99999}
+rb.onclick=()=>{ac.style.display="flex";if(!document.getElementById("aoM").children.length)aoAdd("أهلاً بيك 👋 أنا AO، اسألني عن أي معلومة")};
+document.getElementById("aoX").onclick=()=>ac.style.display="none";
+document.getElementById("aoS").onclick=async()=>{let q=document.getElementById("aoI").value.trim();if(!q)return;document.getElementById("aoI").value="";aoAdd(q,1);if(/سلام|هلا|مرحب/.test(q))return aoAdd("وعليكم السلام ورحمة الله 👋 أهلاً بيك، كيف أقدر أساعدك؟");
+if(/كيفك|اخبارك|عامل شنو/.test(q))return aoAdd("تمام الحمد لله 😊 إنت كيفك؟");
+if(/منو|اسمك|رقم|تلفون|ساكن|من وين/.test(q))return aoAdd("أنا عبدالقادر عمر محمد، من السودان، الخرطوم بحري، مدينة السامراب\nرقم تلفوني: 0960150146");
+aoAdd("بفتش ليك... ⏳");
+try{let r=await fetch("https://ar.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q));
+let j=await r.json();document.getElementById("aoM").lastChild.textContent=j.extract||"ما لقيت معلومة، جرّب كلمة تانية"}catch(e){document.getElementById("aoM").lastChild.textContent="ما في نت هسي"}};
+</script>
